@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Test
+        run: dotnet test Tests/Tests.csproj -c Release
+      - name: Build x64 and ARM64
+        shell: pwsh
+        run: |
+          $version = (Get-Content Community.PowerToys.Run.Plugin.IPWhois/plugin.json | ConvertFrom-Json).Version
+          foreach ($p in 'x64', 'ARM64') {
+            dotnet build Community.PowerToys.Run.Plugin.IPWhois/Community.PowerToys.Run.Plugin.IPWhois.csproj -c Release -p:Platform=$p -o "out/$p/IPWhois"
+            Get-ChildItem "out/$p/IPWhois" -Include 'PowerToys.*.dll','Wox.*.dll','*.pdb','*.deps.json' -Recurse | Remove-Item
+            Compress-Archive -Path "out/$p/IPWhois" -DestinationPath "IPWhois-$version-$($p.ToLower()).zip"
+          }
+          Get-FileHash IPWhois-*.zip -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii checksums.txt
+          Get-Content checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin
+          path: |
+            IPWhois-*.zip
+            checksums.txt
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            IPWhois-*.zip
+            checksums.txt

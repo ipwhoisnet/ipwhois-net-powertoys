@@ -1,0 +1,14 @@
+{
+  "ID": "2EEC1C3DEA3E49DB910D994320757CFC",
+  "ActionKeyword": "ip",
+  "IsGlobal": false,
+  "Name": "IPWHOIS.net",
+  "Author": "IPWHOIS.net",
+  "Version": "1.0.0",
+  "Language": "csharp",
+  "Website": "https://ipwhois.net/ip-lookup",
+  "ExecuteFileName": "Community.PowerToys.Run.Plugin.IPWhois.dll",
+  "IcoPathDark": "Images\\ipwhois.dark.png",
+  "IcoPathLight": "Images\\ipwhois.light.png",
+  "DynamicLoading": false
+}
